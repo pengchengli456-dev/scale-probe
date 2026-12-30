@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>scale-probe Full Audit: examples/</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --sub: #1e293b; --border: #1f2937;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #10b981; --warn: #f59e0b; --danger: #f43f5e;
+  }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .container { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+  header h1 { margin:0; font-size:1.55rem; letter-spacing:-0.02em; }
+  header .sub { color:var(--muted); font-size:0.9rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 24px; margin-bottom:22px; box-shadow:0 8px 28px rgba(0,0,0,0.28); }
+  .subcard { background:var(--sub); border-radius:10px; padding:14px 16px; margin-top:12px; }
+  .card-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  h2 { margin:0; font-size:1.15rem; }
+  h3 { margin:18px 0 8px; font-size:0.95rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin:14px 0 18px; }
+  .kpi { background:var(--sub); border-radius:10px; padding:12px 14px; }
+  .kpi-label { font-size:0.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .kpi-val { font-size:1.25rem; font-weight:700; margin-top:4px; }
+  .accent { color:var(--accent); } .ok { color:var(--ok); } .warn { color:var(--warn); } .danger { color:var(--danger); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; letter-spacing:0.04em; }
+  .badge-accent { background:rgba(56,189,248,0.16); color:var(--accent); }
+  .badge-ok { background:rgba(16,185,129,0.16); color:var(--ok); }
+  .badge-warn, .sev-high, .sev-medium { background:rgba(245,158,11,0.18); color:var(--warn); }
+  .badge-crit, .sev-critical { background:rgba(244,63,94,0.2); color:var(--danger); }
+  .sev-low { background:rgba(148,163,184,0.18); color:var(--muted); }
+  .verdict { background:rgba(56,189,248,0.08); border-left:3px solid var(--accent); padding:10px 14px; border-radius:6px; font-weight:500; }
+  .poc-box { background:rgba(244,63,94,0.1); border-left:3px solid var(--danger); padding:10px 12px; border-radius:6px; margin-top:8px; font-size:0.88rem; }
+  .chart-toggle { display:flex; gap:8px; margin-bottom:10px; }
+  .btn { background:var(--sub); color:var(--muted); border:1px solid var(--border); padding:6px 12px; border-radius:8px; cursor:pointer; font-size:0.82rem; font-weight:600; }
+  .btn.active { background:var(--accent); color:#0b1120; border-color:var(--accent); }
+  .chart-svg { width:100%; height:auto; background:#0f172a; border-radius:10px; border:1px solid var(--border); }
+  .chart-title { fill:#e2e8f0; font-size:13px; font-weight:700; }
+  .axis-label { fill:#94a3b8; font-size:11px; }
+  .legend-label { fill:#cbd5e1; font-size:11px; }
+  .grid-line { stroke:#1e293b; stroke-width:1; stroke-dasharray:3 3; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:0.88rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; }
+  tr.row-highlight { background:rgba(244,63,94,0.12); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:0.86em; background:rgba(148,163,184,0.12); padding:1px 5px; border-radius:4px; }
+  .muted { color:var(--muted); font-size:0.84rem; }
+  footer { text-align:center; color:var(--muted); font-size:0.82rem; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>scale-probe</h1>
+      <div class="sub">Empirical Big-O, Adversarial Worst-Case &amp; ReDoS Lab</div>
+    </div>
+    <span class="badge badge-accent">Zero-Dependency Report</span>
+  </header>
+  
+        <section class="card">
+          <div class="card-header">
+            <h2>Adversarial Worst-Case Input Probe: <code>quicksort_cliff.py:quicksort_naive_pivot</code></h2>
+            <span class="badge badge-crit">WORST-CASE CLIFF</span>
+          </div>
+          <p class="verdict">WORST-CASE CLIFF DETECTED: &#x27;random&#x27; fits O(N log N) (alpha=1.16), but &#x27;sorted&#x27; degrades to O(N^2) (alpha=1.94) — 27.2x slower at N=512!</p>
+          <svg viewBox="0 0 680 290" class="chart-svg" role="img" aria-label="Adversarial Topology Stress Matrix — quicksort_cliff.py:quicksort_naive_pivot">
+<text x="72" y="20" class="chart-title">Adversarial Topology Stress Matrix — quicksort_cliff.py:quicksort_naive_pivot</text>
+<line x1="72" y1="246.0" x2="656" y2="246.0" class="grid-line"/>
+<text x="64" y="250.0" text-anchor="end" class="axis-label">0.0 ns</text>
+<line x1="72" y1="193.0" x2="656" y2="193.0" class="grid-line"/>
+<text x="64" y="197.0" text-anchor="end" class="axis-label">36.28 ms</text>
+<line x1="72" y1="140.0" x2="656" y2="140.0" class="grid-line"/>
+<text x="64" y="144.0" text-anchor="end" class="axis-label">72.56 ms</text>
+<line x1="72" y1="87.0" x2="656" y2="87.0" class="grid-line"/>
+<text x="64" y="91.0" text-anchor="end" class="axis-label">108.84 ms</text>
+<line x1="72" y1="34.0" x2="656" y2="34.0" class="grid-line"/>
+<text x="64" y="38.0" text-anchor="end" class="axis-label">145.12 ms</text>
+<line x1="72.0" y1="34" x2="72.0" y2="246" class="grid-line"/>
+<text x="72.0" y="276" text-anchor="middle" class="axis-label">32</text>
+<line x1="73.1" y1="34" x2="73.1" y2="246" class="grid-line"/>
+<text x="73.1" y="276" text-anchor="middle" class="axis-label">64</text>
+<line x1="75.4" y1="34" x2="75.4" y2="246" class="grid-line"/>
+<text x="75.4" y="276" text-anchor="middle" class="axis-label">128</text>
+<line x1="80.0" y1="34" x2="80.0" y2="246" class="grid-line"/>
+<text x="80.0" y="276" text-anchor="middle" class="axis-label">256</text>
+<line x1="89.1" y1="34" x2="89.1" y2="246" class="grid-line"/>
+<text x="89.1" y="276" text-anchor="middle" class="axis-label">512</text>
+<line x1="107.4" y1="34" x2="107.4" y2="246" class="grid-line"/>
+<text x="107.4" y="276" text-anchor="middle" class="axis-label">1,024</text>
+<line x1="144.0" y1="34" x2="144.0" y2="246" class="grid-line"/>
+<text x="144.0" y="276" text-anchor="middle" class="axis-label">2,048</text>
+<line x1="217.1" y1="34" x2="217.1" y2="246" class="grid-line"/>
+<text x="217.1" y="276" text-anchor="middle" class="axis-label">4,096</text>
+<line x1="363.4" y1="34" x2="363.4" y2="246" class="grid-line"/>
+<text x="363.4" y="276" text-anchor="middle" class="axis-label">8,192</text>
+<line x1="656.0" y1="34" x2="656.0" y2="246" class="grid-line"/>
+<text x="656.0" y="276" text-anchor="middle" class="axis-label">16,384</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="72.0,245.9 73.1,245.7 75.4,245.5 80.0,244.7 89.1,243.2 107.4,238.8 144.0,231.5 217.1,212.3 363.4,176.3 656.0,87.8"/>
+<circle cx="72.0" cy="245.9" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=32, 87.26 us</title></circle>
+<circle cx="73.1" cy="245.7" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=64, 186.02 us</title></circle>
+<circle cx="75.4" cy="245.5" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=128, 368.42 us</title></circle>
+<circle cx="80.0" cy="244.7" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=256, 881.02 us</title></circle>
+<circle cx="89.1" cy="243.2" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=512, 1.91 ms</title></circle>
+<circle cx="107.4" cy="238.8" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=1,024, 4.92 ms</title></circle>
+<circle cx="144.0" cy="231.5" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=2,048, 9.91 ms</title></circle>
+<circle cx="217.1" cy="212.3" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=4,096, 23.09 ms</title></circle>
+<circle cx="363.4" cy="176.3" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=8,192, 47.72 ms</title></circle>
+<circle cx="656.0" cy="87.8" r="4.2" fill="#38bdf8"><title>random (O(N log N)): N=16,384, 108.29 ms</title></circle>
+<polyline fill="none" stroke="#f43f5e" stroke-width="2.6" points="72.0,245.6 73.1,244.7 75.4,241.3 80.0,227.8 89.1,170.1"/>
+<circle cx="72.0" cy="245.6" r="4.2" fill="#f43f5e"><title>sorted (O(N^2)): N=32, 243.19 us</title></circle>
+<circle cx="73.1" cy="244.7" r="4.2" fill="#f43f5e"><title>sorted (O(N^2)): N=64, 912.60 us</title></circle>
+<circle cx="75.4" cy="241.3" r="4.2" fill="#f43f5e"><title>sorted (O(N^2)): N=128, 3.22 ms</title></circle>
+<circle cx="80.0" cy="227.8" r="4.2" fill="#f43f5e"><title>sorted (O(N^2)): N=256, 12.43 ms</title></circle>
+<circle cx="89.1" cy="170.1" r="4.2" fill="#f43f5e"><title>sorted (O(N^2)): N=512, 51.92 ms</title></circle>
+<polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="72.0,245.8 73.1,245.2 75.4,242.8 80.0,234.1 89.1,193.9 107.4,34.0"/>
+<circle cx="72.0" cy="245.8" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=32, 166.08 us</title></circle>
+<circle cx="73.1" cy="245.2" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=64, 579.40 us</title></circle>
+<circle cx="75.4" cy="242.8" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=128, 2.19 ms</title></circle>
+<circle cx="80.0" cy="234.1" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=256, 8.11 ms</title></circle>
+<circle cx="89.1" cy="193.9" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=512, 35.64 ms</title></circle>
+<circle cx="107.4" cy="34.0" r="4.2" fill="#f59e0b"><title>reverse (O(N^2)): N=1,024, 145.12 ms</title></circle>
+<polyline fill="none" stroke="#a78bfa" stroke-width="2.6" points="72.0,245.6 73.1,244.8 75.4,241.4 80.0,227.8 89.1,174.2"/>
+<circle cx="72.0" cy="245.6" r="4.2" fill="#a78bfa"><title>all_equal (O(N^2)): N=32, 276.89 us</title></circle>
+<circle cx="73.1" cy="244.8" r="4.2" fill="#a78bfa"><title>all_equal (O(N^2)): N=64, 832.60 us</title></circle>
+<circle cx="75.4" cy="241.4" r="4.2" fill="#a78bfa"><title>all_equal (O(N^2)): N=128, 3.13 ms</title></circle>
+<circle cx="80.0" cy="227.8" r="4.2" fill="#a78bfa"><title>all_equal (O(N^2)): N=256, 12.48 ms</title></circle>
+<circle cx="89.1" cy="174.2" r="4.2" fill="#a78bfa"><title>all_equal (O(N^2)): N=512, 49.13 ms</title></circle>
+<polyline fill="none" stroke="#10b981" stroke-width="2.6" points="72.0,245.9 73.1,245.7 75.4,245.0 80.0,242.2 89.1,230.9 107.4,184.8"/>
+<circle cx="72.0" cy="245.9" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=32, 77.15 us</title></circle>
+<circle cx="73.1" cy="245.7" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=64, 195.91 us</title></circle>
+<circle cx="75.4" cy="245.0" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=128, 668.97 us</title></circle>
+<circle cx="80.0" cy="242.2" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=256, 2.61 ms</title></circle>
+<circle cx="89.1" cy="230.9" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=512, 10.35 ms</title></circle>
+<circle cx="107.4" cy="184.8" r="4.2" fill="#10b981"><title>pipe_organ (O(N^2)): N=1,024, 41.92 ms</title></circle>
+<polyline fill="none" stroke="#ec4899" stroke-width="2.6" points="72.0,245.9 73.1,245.4 75.4,245.1 80.0,242.7 89.1,240.3 107.4,224.5 144.0,199.8 217.1,68.1"/>
+<circle cx="72.0" cy="245.9" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=32, 93.24 us</title></circle>
+<circle cx="73.1" cy="245.4" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=64, 382.09 us</title></circle>
+<circle cx="75.4" cy="245.1" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=128, 609.73 us</title></circle>
+<circle cx="80.0" cy="242.7" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=256, 2.27 ms</title></circle>
+<circle cx="89.1" cy="240.3" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=512, 3.91 ms</title></circle>
+<circle cx="107.4" cy="224.5" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=1,024, 14.71 ms</title></circle>
+<circle cx="144.0" cy="199.8" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=2,048, 31.63 ms</title></circle>
+<circle cx="217.1" cy="68.1" r="4.2" fill="#ec4899"><title>sawtooth (O(N log N)): N=4,096, 121.77 ms</title></circle>
+<rect x="511" y="9" width="10" height="10" rx="2" fill="#ec4899"/>
+<text x="526" y="18" class="legend-label">sawtooth (O(N log N))</text>
+<rect x="511" y="25" width="10" height="10" rx="2" fill="#10b981"/>
+<text x="526" y="34" class="legend-label">pipe_organ (O(N^2))</text>
+<rect x="511" y="41" width="10" height="10" rx="2" fill="#a78bfa"/>
+<text x="526" y="50" class="legend-label">all_equal (O(N^2))</text>
+<rect x="511" y="57" width="10" height="10" rx="2" fill="#f59e0b"/>
+<text x="526" y="66" class="legend-label">reverse (O(N^2))</text>
+<rect x="511" y="73" width="10" height="10" rx="2" fill="#f43f5e"/>
+<text x="526" y="82" class="legend-label">sorted (O(N^2))</text>
+<rect x="511" y="89" width="10" height="10" rx="2" fill="#38bdf8"/>
+<text x="526" y="98" class="legend-label">random (O(N log N))</text>
+</svg>
+          <table><thead><tr><th>Input Topology</th><th>Fitted Big-O</th><th>Alpha</th><th>Time @ N=512</th><th>Projected @ 100K</th></tr></thead><tbody><tr class=''><td><code>random</code></td><td><strong>O(N log N)</strong></td><td>1.16</td><td>1.91 ms</td><td>732.06 ms</td></tr><tr class='row-highlight'><td><code>sorted</code></td><td><strong>O(N^2)</strong></td><td>1.94</td><td>51.92 ms</td><td>32.7 min</td></tr><tr class=''><td><code>reverse</code></td><td><strong>O(N^2)</strong></td><td>2.03</td><td>35.64 ms</td><td>22.0 min</td></tr><tr class=''><td><code>all_equal</code></td><td><strong>O(N^2)</strong></td><td>1.96</td><td>49.13 ms</td><td>31.1 min</td></tr><tr class=''><td><code>pipe_organ</code></td><td><strong>O(N^2)</strong></td><td>1.99</td><td>10.35 ms</td><td>6.5 min</td></tr><tr class=''><td><code>sawtooth</code></td><td><strong>O(N log N)</strong></td><td>1.47</td><td>3.91 ms</td><td>1.42 s</td></tr></tbody></table>
+        </section>
+        
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Static Complexity &amp; ReDoS Scan</h2>
+            <span class="badge badge-accent">7 files</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Critical</div><div class="kpi-val danger">7</div></div>
+            <div class="kpi"><div class="kpi-label">High</div><div class="kpi-val warn">11</div></div>
+            <div class="kpi"><div class="kpi-label">Medium</div><div class="kpi-val accent">2</div></div>
+            <div class="kpi"><div class="kpi-label">Low</div><div class="kpi-val">0</div></div>
+          </div>
+          <table><thead><tr><th>Severity</th><th>Rule</th><th>Est. Big-O</th><th>Location</th><th>Issue &amp; Fix</th></tr></thead><tbody><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-001</code></td><td><code>O(2^N)</code></td><td><code>multi_lang_samples\SlowHandler.java:8</code></td><td><strong>ReDoS vulnerable regex (O(2^N))</strong><div class='muted'>Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-001</code></td><td><code>O(2^N)</code></td><td><code>multi_lang_samples\slow_service.ts:3</code></td><td><strong>ReDoS vulnerable regex (O(2^N))</strong><div class='muted'>Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-001</code></td><td><code>O(2^N)</code></td><td><code>multi_lang_samples\slow_worker.go:11</code></td><td><strong>ReDoS vulnerable regex (O(2^N))</strong><div class='muted'>Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>SC-PY-007</code></td><td><code>O(2^N)</code></td><td><code>naive_dedupe.py:74</code></td><td><strong>Unmemoized branching recursion in `fib_exponential`</strong><div class='muted'>Add `@functools.lru_cache(maxsize=None)` / `@functools.cache` or convert to bottom-up dynamic programming.</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-001</code></td><td><code>O(2^N)</code></td><td><code>redos_traps.py:10</code></td><td><strong>ReDoS vulnerable regex in `re.compile()` (O(2^N))</strong><div class='muted'>Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-002</code></td><td><code>O(2^N)</code></td><td><code>redos_traps.py:13</code></td><td><strong>ReDoS vulnerable regex in `re.compile()` (O(2^N))</strong><div class='muted'>Make alternation branches mutually disjoint (factor out common prefixes or tighten character classes).</div></td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>REDOS-004</code></td><td><code>O(N^3)</code></td><td><code>redos_traps.py:16</code></td><td><strong>ReDoS vulnerable regex in `re.compile()` (O(N^3))</strong><div class='muted'>Replace broad wildcards (`.*` / `.+`) with negated character classes excluding the delimiter (e.g., `[^@]+`).</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-JAVA-001</code></td><td><code>O(N^2)</code></td><td><code>multi_lang_samples\SlowHandler.java:9</code></td><td><strong>Potential linear `.contains()` inside loop</strong><div class='muted'>Materialize a `HashSet` once outside the loop for O(1) `.contains()`.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-JAVA-003</code></td><td><code>O(N^2)</code></td><td><code>multi_lang_samples\SlowHandler.java:10</code></td><td><strong>String `+=` concatenation inside loop</strong><div class='muted'>Use `StringBuilder` declared before the loop.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-JS-001</code></td><td><code>O(N^2)</code></td><td><code>multi_lang_samples\slow_service.ts:6</code></td><td><strong>Linear array search (`.includes`/`.indexOf`/`.find`) inside loop</strong><div class='muted'>Build a `new Set(...)` or `new Map(...)` before the loop for O(1) lookups.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-JS-003</code></td><td><code>O(N^2)</code></td><td><code>multi_lang_samples\slow_service.ts:7</code></td><td><strong>Object/Array spread copy inside loop or `.reduce()`</strong><div class='muted'>Mutate a local array/Map inside the loop (`.push()` / `.set()`) instead of spreading on every step.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-GO-003</code></td><td><code>O(N^2 log N)</code></td><td><code>multi_lang_samples\slow_worker.go:12</code></td><td><strong>Sorting inside loop</strong><div class='muted'>Sort once outside the loop or use `container/heap`.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-GO-002</code></td><td><code>O(N^2)</code></td><td><code>multi_lang_samples\slow_worker.go:14</code></td><td><strong>String `+=` concatenation inside loop</strong><div class='muted'>Use `strings.Builder` with `WriteString()` (and `Grow()` if size is known).</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-PY-002</code></td><td><code>O(N^2)</code></td><td><code>naive_dedupe.py:19</code></td><td><strong>Potential linear membership check (`in result`) inside loop</strong><div class='muted'>Convert `result` to a `set` once before the loop (`result_set = set(result)`) for O(1) lookup.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-PY-003</code></td><td><code>O(N^2)</code></td><td><code>naive_dedupe.py:48</code></td><td><strong>Front-of-list `.pop(0)` inside loop</strong><div class='muted'>Use `collections.deque` with `.popleft()` for O(1) queue operations.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-JS-001</code></td><td><code>O(N^2)</code></td><td><code>node_demo.js:9</code></td><td><strong>Linear array search (`.includes`/`.indexOf`/`.find`) inside loop</strong><div class='muted'>Build a `new Set(...)` or `new Map(...)` before the loop for O(1) lookups.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-PY-001</code></td><td><code>O(N^2)</code></td><td><code>quicksort_cliff.py:31</code></td><td><strong>Nested loop at depth 2 (O(N^2))</strong><div class='muted'>Index the inner collection with a `dict`/`set` hash join, pre-sort for two-pointer traversal, or invert the lookup.</div></td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>SC-PY-001</code></td><td><code>O(N^2)</code></td><td><code>quicksort_cliff.py:54</code></td><td><strong>Nested loop at depth 2 (O(N^2))</strong><div class='muted'>Index the inner collection with a `dict`/`set` hash join, pre-sort for two-pointer traversal, or invert the lookup.</div></td></tr><tr><td><span class='badge sev-medium'>MEDIUM</span></td><td><code>SC-JAVA-002</code></td><td><code>O(N * regex)</code></td><td><code>multi_lang_samples\SlowHandler.java:8</code></td><td><strong>`Pattern.compile()` inside loop</strong><div class='muted'>Declare `private static final Pattern ... = Pattern.compile(...)`.</div></td></tr><tr><td><span class='badge sev-medium'>MEDIUM</span></td><td><code>SC-GO-001</code></td><td><code>O(N * regex)</code></td><td><code>multi_lang_samples\slow_worker.go:11</code></td><td><strong>`regexp.Compile`/`MustCompile` inside loop</strong><div class='muted'>Compile once as a package-level `var re = regexp.MustCompile(...)`.</div></td></tr></tbody></table>
+        </section>
+        
+<section class='card'><h2>Regex AST ReDoS Proofs</h2><div class='subcard'><div class='card-header'><code>/^([a-zA-Z0-9]+)+$/</code><span class='badge badge-crit'>CRITICAL · O(2^N)</span></div><p>Nested unbounded quantifiers (star height &gt; 1) create exponential O(2^N) backtracking paths on mismatch.</p><p class='muted'>Fix: Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</p><div class='poc-box'><strong>Empirical Verification (timed_out_blowup):</strong> CONFIRMED ReDoS: subprocess exceeded 0.85s hard timeout at repeat k=22 (input len=23).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 22 + &#x27;!&#x27;</code></div></div><div class='subcard'><div class='card-header'><code>/^([a-z0-9]+)+@corp\.io$/</code><span class='badge badge-crit'>CRITICAL · O(2^N)</span></div><p>Nested unbounded quantifiers (star height &gt; 1) create exponential O(2^N) backtracking paths on mismatch.</p><p class='muted'>Fix: Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</p><div class='poc-box'><strong>Empirical Verification (timed_out_blowup):</strong> CONFIRMED ReDoS: subprocess exceeded 0.85s hard timeout at repeat k=22 (input len=23).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 22 + &#x27;!&#x27;</code></div></div><div class='subcard'><div class='card-header'><code>/^([a-z]+)+$/</code><span class='badge badge-crit'>CRITICAL · O(2^N)</span></div><p>Nested unbounded quantifiers (star height &gt; 1) create exponential O(2^N) backtracking paths on mismatch.</p><p class='muted'>Fix: Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</p><div class='poc-box'><strong>Empirical Verification (timed_out_blowup):</strong> CONFIRMED ReDoS: subprocess exceeded 0.85s hard timeout at repeat k=22 (input len=23).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 22 + &#x27;!&#x27;</code></div></div><div class='subcard'><div class='card-header'><code>/^([a-zA-Z0-9]+)+@example\.com$/</code><span class='badge badge-crit'>CRITICAL · O(2^N)</span></div><p>Nested unbounded quantifiers (star height &gt; 1) create exponential O(2^N) backtracking paths on mismatch.</p><p class='muted'>Fix: Collapse nested quantifiers into a single repetition, enforce a strict delimiter between iterations, or use atomic groups / possessive quantifiers (e.g., `(?&gt;...)` or `++` in Python 3.11+).</p><div class='poc-box'><strong>Empirical Verification (timed_out_blowup):</strong> CONFIRMED ReDoS: subprocess exceeded 0.85s hard timeout at repeat k=22 (input len=23).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 22 + &#x27;!&#x27;</code></div></div><div class='subcard'><div class='card-header'><code>/^(a|aa)+$/</code><span class='badge badge-crit'>CRITICAL · O(2^N)</span></div><p>Overlapping alternation branches inside an unbounded quantifier allow exponential O(2^N) ambiguous partitions.</p><p class='muted'>Fix: Make alternation branches mutually disjoint (factor out common prefixes or tighten character classes).</p><div class='poc-box'><strong>Empirical Verification (confirmed_exponential):</strong> CONFIRMED EXPONENTIAL ReDoS (O(1.61^N) [exponential]): 67.90 us @ k=10 -&gt; 293.17 ms @ k=28 (projected 1.4 min @ k=40).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 28 + &#x27;!&#x27;</code></div></div><div class='subcard'><div class='card-header'><code>/^.*a.*a.*b$/</code><span class='badge badge-crit'>CRITICAL · O(N^3)</span></div><p>Chained overlapping wildcards separated by matchable tokens cause polynomial O(N^3) backtracking.</p><p class='muted'>Fix: Replace broad wildcards (`.*` / `.+`) with negated character classes excluding the delimiter (e.g., `[^@]+`).</p><div class='poc-box'><strong>Empirical Verification (timed_out_blowup):</strong> CONFIRMED ReDoS: subprocess exceeded 0.85s hard timeout at repeat k=1200 (input len=1201).<br/><code>&#x27;&#x27; + &#x27;a&#x27; * 1200 + &#x27;\n&#x27;</code></div></div></section>
+  <footer>Generated by <strong>scale-probe v1.0.0</strong> — Measure complexity empirically, never guess.</footer>
+</div>
+<script>
+function toggleScale(btn, showId, hideId) {
+  document.getElementById(showId).style.display = 'block';
+  document.getElementById(hideId).style.display = 'none';
+  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

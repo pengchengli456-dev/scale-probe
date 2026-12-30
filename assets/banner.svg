@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="scale-probe: Empirical Big-O, Adversarial Worst-Case and ReDoS Lab for AI Coding Agents">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="cliffGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.28"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1e293b" stroke-width="1" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Right-side Empirical Scaling Curves Graphic -->
+  <g transform="translate(745, 34)">
+    <rect x="0" y="0" width="420" height="252" rx="14" fill="#091020" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="18" y="26" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">EMPIRICAL SCALING CURVES  T(N)</text>
+
+    <!-- Plot axes -->
+    <line x1="36" y1="212" x2="394" y2="212" stroke="#334155" stroke-width="1.2"/>
+    <line x1="36" y1="44" x2="36" y2="212" stroke="#334155" stroke-width="1.2"/>
+    <!-- SLA dashed threshold -->
+    <line x1="36" y1="118" x2="394" y2="118" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5 4" opacity="0.75"/>
+    <text x="392" y="112" text-anchor="end" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10">100ms SLA CLIFF</text>
+
+    <!-- O(2^N) shaded cliff -->
+    <path d="M 36 210 C 120 209, 165 204, 198 164 C 216 140, 226 95, 236 48 L 236 212 Z" fill="url(#cliffGlow)"/>
+    <path d="M 36 210 C 120 209, 165 204, 198 164 C 216 140, 226 95, 236 48" fill="none" stroke="#f43f5e" stroke-width="2.8"/>
+    <circle cx="236" cy="48" r="4" fill="#f43f5e"/>
+    <text x="244" y="54" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11" font-weight="700">O(2^N) ReDoS</text>
+
+    <!-- O(N^2) curve -->
+    <path d="M 36 210 Q 210 204, 336 56" fill="none" stroke="#fb923c" stroke-width="2.6"/>
+    <circle cx="336" cy="56" r="4" fill="#fb923c"/>
+    <text x="342" y="62" fill="#fdba74" font-family="ui-monospace, monospace" font-size="11" font-weight="700">O(N²)</text>
+
+    <!-- O(N log N) curve -->
+    <path d="M 36 210 Q 220 184, 386 144" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="386" cy="144" r="3.8" fill="#38bdf8"/>
+    <text x="315" y="140" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">O(N log N)</text>
+
+    <!-- O(N) curve -->
+    <path d="M 36 210 L 386 178" fill="none" stroke="#34d399" stroke-width="2.6"/>
+    <circle cx="386" cy="178" r="3.8" fill="#34d399"/>
+    <text x="350" y="172" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">O(N)</text>
+
+    <!-- X axis labels -->
+    <text x="36" y="232" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">N=64</text>
+    <text x="200" y="232" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">10K</text>
+    <text x="365" y="232" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">1M</text>
+  </g>
+
+  <!-- Left-side Brand & Hook -->
+  <g transform="translate(54, 52)">
+    <rect x="0" y="0" width="236" height="28" rx="14" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="118" y="18" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">AGENT SKILL · ZERO DEPS</text>
+
+    <text x="0" y="96" fill="url(#titleGrad)" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="66" font-weight="800" letter-spacing="-2">scale-probe</text>
+
+    <text x="2" y="136" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="21" font-weight="600">
+      Empirical Big-O, Adversarial Worst-Case &amp; ReDoS Lab
+    </text>
+    <text x="2" y="164" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5">
+      Stop AI agents from shipping code that passes N=10 tests and melts at N=100,000.
+    </text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 192)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">
+      <rect x="0" y="0" width="144" height="30" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="72" y="19" text-anchor="middle" fill="#38bdf8">Time + Space Big-O</text>
+
+      <rect x="154" y="0" width="160" height="30" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="234" y="19" text-anchor="middle" fill="#fb923c">6 Adversarial Inputs</text>
+
+      <rect x="324" y="0" width="144" height="30" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="396" y="19" text-anchor="middle" fill="#f43f5e">ReDoS AST + PoC</text>
+
+      <rect x="478" y="0" width="166" height="30" rx="8" fill="#1e293b" stroke="#334155"/>
+      <text x="561" y="19" text-anchor="middle" fill="#34d399">Equivalence A/B Proof</text>
+    </g>
+  </g>
+</svg>

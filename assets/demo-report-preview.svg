@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400" role="img" aria-label="scale-probe real empirical output preview">
+  <rect width="1120" height="400" rx="16" fill="#0b1120" stroke="#1f2937" stroke-width="1.5"/>
+
+  <!-- Left Panel: Equivalence-Verified A/B Speedup Proof -->
+  <g transform="translate(24, 24)">
+    <rect width="524" height="352" rx="12" fill="#111827" stroke="#1f2937" stroke-width="1.2"/>
+    <text x="20" y="32" fill="#f1f5f9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Equivalence-Verified A/B Proof</text>
+    <rect x="336" y="14" width="168" height="24" rx="12" fill="#10b981" fill-opacity="0.18"/>
+    <text x="420" y="30" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="11" font-weight="700">EQUIVALENT (11 cases)</text>
+
+    <!-- KPI strip -->
+    <g transform="translate(20, 48)">
+      <rect x="0" y="0" width="114" height="54" rx="8" fill="#1e293b"/>
+      <text x="10" y="18" fill="#94a3b8" font-family="ui-sans-serif, sans-serif" font-size="10">BEFORE</text>
+      <text x="10" y="42" fill="#f43f5e" font-family="ui-monospace, monospace" font-size="17" font-weight="700">O(N²)</text>
+
+      <rect x="124" y="0" width="114" height="54" rx="8" fill="#1e293b"/>
+      <text x="134" y="18" fill="#94a3b8" font-family="ui-sans-serif, sans-serif" font-size="10">AFTER</text>
+      <text x="134" y="42" fill="#10b981" font-family="ui-monospace, monospace" font-size="17" font-weight="700">O(N)</text>
+
+      <rect x="248" y="0" width="114" height="54" rx="8" fill="#1e293b"/>
+      <text x="258" y="18" fill="#94a3b8" font-family="ui-sans-serif, sans-serif" font-size="10">N=1M SPEEDUP</text>
+      <text x="258" y="42" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="16" font-weight="700">35,597×</text>
+
+      <rect x="372" y="0" width="112" height="54" rx="8" fill="#1e293b"/>
+      <text x="382" y="18" fill="#94a3b8" font-family="ui-sans-serif, sans-serif" font-size="10">WELCH p-VAL</text>
+      <text x="382" y="42" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="14" font-weight="700">2.5e-20</text>
+    </g>
+
+    <!-- Chart -->
+    <g transform="translate(20, 118)">
+      <rect width="484" height="172" rx="10" fill="#0f172a" stroke="#1e293b"/>
+      <line x1="56" y1="142" x2="462" y2="142" stroke="#334155"/>
+      <line x1="56" y1="22" x2="56" y2="142" stroke="#334155"/>
+      <line x1="56" y1="82" x2="462" y2="82" stroke="#1e293b" stroke-dasharray="3 3"/>
+      <text x="48" y="30" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">10 ms</text>
+      <text x="48" y="86" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">5 ms</text>
+      <text x="48" y="144" text-anchor="end" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">0 ms</text>
+      <text x="60" y="159" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">64</text>
+      <text x="240" y="159" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">1,024</text>
+      <text x="435" y="159" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">2,048</text>
+      <!-- Before O(N^2) -->
+      <polyline fill="none" stroke="#f43f5e" stroke-width="2.8" points="64,141 110,141 168,140 236,134 330,111 452,26"/>
+      <circle cx="452" cy="26" r="4.5" fill="#f43f5e"/>
+      <text x="366" y="34" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">10.35 ms</text>
+      <!-- After O(N) -->
+      <polyline fill="none" stroke="#10b981" stroke-width="2.8" points="64,141 110,141 168,141 236,141 330,140 452,139"/>
+      <circle cx="452" cy="139" r="4.5" fill="#10b981"/>
+      <text x="372" y="132" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">0.16 ms</text>
+    </g>
+
+    <text x="20" y="316" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Projected @ N=1,000,000:</text>
+    <text x="20" y="336" fill="#fda4af" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">41.8 min</text>
+    <text x="95" y="336" fill="#64748b" font-family="ui-monospace, monospace" font-size="12.5">→</text>
+    <text x="114" y="336" fill="#34d399" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">70.5 ms  (dedupe_slow → dedupe_fast)</text>
+  </g>
+
+  <!-- Right Panel: Adversarial Worst-Case Cliff Matrix -->
+  <g transform="translate(572, 24)">
+    <rect width="524" height="352" rx="12" fill="#111827" stroke="#1f2937" stroke-width="1.2"/>
+    <text x="20" y="32" fill="#f1f5f9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Adversarial Worst-Case Cliff Probe</text>
+    <rect x="358" y="14" width="146" height="24" rx="12" fill="#f43f5e" fill-opacity="0.22"/>
+    <text x="431" y="30" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11" font-weight="700">CLIFF DETECTED</text>
+
+    <rect x="20" y="48" width="484" height="44" rx="8" fill="#f43f5e" fill-opacity="0.1" stroke="#f43f5e" stroke-opacity="0.35"/>
+    <text x="32" y="66" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">quicksort_naive_pivot — 44.7× slower on adversarial input!</text>
+    <text x="32" y="83" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10.8">random: O(N log N) [148ms @ 100K]  vs  all_equal: O(N²) [6.6 min @ 100K]</text>
+
+    <!-- Topology Horizontal Bars -->
+    <g transform="translate(20, 112)" font-family="ui-monospace, monospace" font-size="11.5">
+      <!-- Row 1: random -->
+      <text x="0" y="16" fill="#6ee7b7">random</text>
+      <text x="108" y="16" fill="#34d399">O(N log N)</text>
+      <rect x="204" y="5" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="5" width="8" height="14" rx="4" fill="#10b981"/>
+      <text x="484" y="16" text-anchor="end" fill="#cbd5e1">0.96 ms</text>
+
+      <!-- Row 2: sorted -->
+      <text x="0" y="52" fill="#fda4af">sorted</text>
+      <text x="108" y="52" fill="#f43f5e" font-weight="700">O(N²)</text>
+      <rect x="204" y="41" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="41" width="206" height="14" rx="4" fill="#f43f5e"/>
+      <text x="484" y="52" text-anchor="end" fill="#fda4af" font-weight="700">42.36 ms</text>
+
+      <!-- Row 3: reverse -->
+      <text x="0" y="88" fill="#fdba74">reverse</text>
+      <text x="108" y="88" fill="#fb923c" font-weight="700">O(N²)</text>
+      <rect x="204" y="77" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="77" width="142" height="14" rx="4" fill="#fb923c"/>
+      <text x="484" y="88" text-anchor="end" fill="#fdba74">29.06 ms</text>
+
+      <!-- Row 4: all_equal -->
+      <text x="0" y="124" fill="#fda4af" font-weight="700">all_equal ★</text>
+      <text x="108" y="124" fill="#f43f5e" font-weight="700">O(N²)</text>
+      <rect x="204" y="113" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="113" width="210" height="14" rx="4" fill="#f43f5e"/>
+      <text x="484" y="124" text-anchor="end" fill="#fda4af" font-weight="700">43.02 ms</text>
+
+      <!-- Row 5: pipe_organ -->
+      <text x="0" y="160" fill="#cbd5e1">pipe_organ</text>
+      <text x="108" y="160" fill="#f59e0b">O(N²)</text>
+      <rect x="204" y="149" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="149" width="40" height="14" rx="4" fill="#f59e0b"/>
+      <text x="484" y="160" text-anchor="end" fill="#cbd5e1">7.94 ms</text>
+
+      <!-- Row 6: sawtooth -->
+      <text x="0" y="196" fill="#cbd5e1">sawtooth</text>
+      <text x="108" y="196" fill="#f59e0b">O(N²)</text>
+      <rect x="204" y="185" width="210" height="14" rx="4" fill="#1e293b"/>
+      <rect x="204" y="185" width="18" height="14" rx="4" fill="#eab308"/>
+      <text x="484" y="196" text-anchor="end" fill="#cbd5e1">3.11 ms</text>
+    </g>
+
+    <text x="20" y="336" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Fix: 3-way randomized partition → O(N log N) worst, O(N) on all_equal</text>
+  </g>
+</svg>
