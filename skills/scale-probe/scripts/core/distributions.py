@@ -40,27 +40,32 @@ SUPPORTED_KINDS: Tuple[str, ...] = (
 )
 
 
+# Offset above CPython's [-5, 256] immortal small-int cache so small-N and large-N
+# benchmarks have identical PyLongObject comparison and allocation cost.
+_INT_OFFSET = 10_000
+
+
 def _make_list_int(n: int, topology: str, seed: int) -> List[int]:
     if n <= 0:
         return []
     if topology == "sorted":
-        return list(range(n))
+        return [_INT_OFFSET + i for i in range(n)]
     if topology == "reverse":
-        return list(range(n - 1, -1, -1))
+        return [_INT_OFFSET + i for i in range(n - 1, -1, -1)]
     if topology == "all_equal":
-        return [42] * n
+        return [_INT_OFFSET + 42] * n
     if topology == "pipe_organ":
         half = n // 2
-        asc = list(range(half))
-        desc = list(range(n - half - 1, -1, -1))
+        asc = [_INT_OFFSET + i for i in range(half)]
+        desc = [_INT_OFFSET + i for i in range(n - half - 1, -1, -1)]
         return asc + desc
     if topology == "sawtooth":
         period = max(2, int(math.sqrt(n)))
-        return [i % period for i in range(n)]
+        return [_INT_OFFSET + (i % period) for i in range(n)]
     # Default: random (with moderate collisions so dedupe/lookup are realistic)
     rng = random.Random(seed + n)
     hi = max(n * 2, 16)
-    return [rng.randint(0, hi) for _ in range(n)]
+    return [rng.randint(_INT_OFFSET, _INT_OFFSET + hi) for _ in range(n)]
 
 
 def _make_list_str(n: int, topology: str, seed: int) -> List[str]:
