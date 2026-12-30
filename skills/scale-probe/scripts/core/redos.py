@@ -845,7 +845,7 @@ def _verify_redos_subprocess(
 ) -> RedosVerification:
     """Safely verify ReDoS blowup inside timeout-bounded isolated child subprocesses."""
     is_exp = suspected_class == "O(2^N)"
-    lengths = [10, 14, 18, 22, 25, 28] if is_exp else [150, 300, 600, 1200, 2400, 4800]
+    lengths = [10, 14, 18, 22, 26, 30, 34, 38] if is_exp else [150, 300, 600, 1200, 2400, 4800]
 
     samples: List[Tuple[int, float]] = []
     timed_out_at: Optional[int] = None
@@ -937,7 +937,7 @@ def _verify_redos_subprocess(
         ns = [n for n, _ in samples]
         ts = [t for _, t in samples]
         ratio = ts[-1] / max(ts[0], 1e-9)
-        if ts[-1] >= 0.008 and ratio >= 8.0:
+        if (ts[-1] >= 0.008 and ratio >= 8.0) or (ts[-1] >= 0.003 and ratio >= 25.0):
             analysis = fit_complexity(ns, ts, is_time=True)
             is_confirmed_exp = analysis.best_label == "O(2^N)" or analysis.empirical_alpha >= 2.8
             is_confirmed_poly = analysis.best_label in ("O(N^2)", "O(N^2 log N)", "O(N^3)") or analysis.empirical_alpha >= 1.65
