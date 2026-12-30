@@ -499,13 +499,19 @@ def fit_complexity(
             best = const_fit
             notes.append(f"Flat scaling across tested range (max/min={span:.2f}x, alpha={alpha:.2f}).")
 
-    # Prevent high-order polynomials from winning via huge intercept `a` + tiny spike at max(N)
-    if best.label in ("O(N^2)", "O(N^2 log N)", "O(N^3)") and alpha < 1.15 and span < 4.0:
-        # Pick best candidate among O(1), O(log N), O(N)
-        low_order = [f for f in fits if f.label in ("O(1)", "O(log N)", "O(N)")]
-        if low_order:
-            best = min(low_order, key=lambda f: f.bic)
-            notes.append(f"Low empirical exponent (alpha={alpha:.2f}, span={span:.2f}x) rules out super-linear class.")
+    # Prevent high-order polynomials from winning via huge intercept `a` + noisy tail spike on shared VMs:
+    # A genuine O(N^2) curve has upper-tail exponent ~2.0 (doubling ~4x); genuine O(N^3) has ~3.0 (~8x).
+    if best.label == "O(N^3)" and alpha < 2.40 and (doubling is None or doubling < 5.3):
+        lower = [f for f in fits if f.label in ("O(1)", "O(log N)", "O(N)", "O(N log N)", "O(N^2)", "O(N^2 log N)")]
+        if lower:
+            best = min(lower, key=lambda f: f.bic)
+            notes.append(f"Upper-tail alpha={alpha:.2f} rules out cubic O(N^3).")
+
+    if best.label in ("O(N^2)", "O(N^2 log N)") and alpha < 1.52 and (doubling is None or doubling < 2.85):
+        lower = [f for f in fits if f.label in ("O(1)", "O(log N)", "O(N)", "O(N log N)")]
+        if lower:
+            best = min(lower, key=lambda f: f.bic)
+            notes.append(f"Upper-tail alpha={alpha:.2f} rules out quadratic O(N^2).")
 
     # Diagnostic 2: Sharp O(N) vs O(N log N) disambiguator using T(N)/N vs ln(N)
     if best.label in ("O(N)", "O(N log N)"):

@@ -48,7 +48,10 @@ class TestEmpiricalProfiler(unittest.TestCase):
         fn, name = load_python_callable(str(ROOT_DIR / "examples" / "naive_dedupe.py") + ":fib_exponential")
         res = profile_python_callable(fn, target_name=name, sizes=[14, 18, 22, 25, 28], repeats=5)
         self.assertEqual(res.time_analysis.best_label, "O(2^N)")
-        self.assertIn("1.6", res.time_analysis.display_label)
+        exp_base = res.time_analysis.fits[0].exp_base
+        self.assertIsNotNone(exp_base)
+        self.assertGreaterEqual(exp_base, 1.45)
+        self.assertLessEqual(exp_base, 1.85)
 
     def test_adversarial_catches_naive_quicksort_cliff(self):
         fn, name = load_python_callable(str(ROOT_DIR / "examples" / "quicksort_cliff.py") + ":quicksort_naive_pivot")

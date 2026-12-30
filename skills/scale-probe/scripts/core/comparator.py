@@ -31,7 +31,7 @@ from .models import (
     mann_whitney_u_test,
     welch_t_test,
 )
-from .profiler import ProfileResult, SizeSample, _default_size_schedule, _trim_iqr
+from .profiler import ProfileResult, SizeSample, _default_size_schedule, _detect_mutates, _trim_iqr
 
 
 @dataclass
@@ -165,29 +165,37 @@ def _interleaved_measure_at_n(
     *,
     repeats: int = 11,
     per_step_budget_s: float = 0.45,
+    mutates_a: Optional[bool] = None,
+    mutates_b: Optional[bool] = None,
 ) -> Tuple[SizeSample, SizeSample]:
     """Run strictly interleaved A, B, A, B... timings to eliminate CPU thermal/turbo drift."""
+    if mutates_a is None:
+        mutates_a = _detect_mutates(fn_a, base_input)
+    if mutates_b is None:
+        mutates_b = _detect_mutates(fn_b, base_input)
+
     # Warmup both (clone OUTSIDE timer so clone cost never skews warmup estimates!)
-    warm_inp_a = clone_input(base_input)
+    warm_inp_a = clone_input(base_input) if mutates_a else base_input
     t0 = time.perf_counter_ns()
     fn_a(warm_inp_a)
     warm_a = (time.perf_counter_ns() - t0) / 1e9
 
-    warm_inp_b = clone_input(base_input)
+    warm_inp_b = clone_input(base_input) if mutates_b else base_input
     t0 = time.perf_counter_ns()
     fn_b(warm_inp_b)
     warm_b = (time.perf_counter_ns() - t0) / 1e9
 
     # Batch separately if either is sub-millisecond so resolution is sharp
-    def _iters_for(w: float) -> int:
-        if w < 1e-6:
-            return 200
+    def _iters_for(w: float, mutates: bool) -> int:
+        cap = 80 if mutates else 5000
+        if w < 1e-7:
+            return cap
         if w < 0.002:
-            return max(1, min(80, int(0.002 / max(w, 1e-7))))
+            return max(1, min(cap, int(0.002 / max(w, 1e-8))))
         return 1
 
-    iters_a = _iters_for(warm_a)
-    iters_b = _iters_for(warm_b)
+    iters_a = _iters_for(warm_a, mutates_a)
+    iters_b = _iters_for(warm_b, mutates_b)
 
     peak_a = _measure_peak_bytes(fn_a, base_input)
     peak_b = _measure_peak_bytes(fn_b, base_input)
@@ -210,11 +218,24 @@ def _interleaved_measure_at_n(
             if r >= 4 and (time.perf_counter() - step_start) > per_step_budget_s:
                 break
             # Alternate order (A then B on even rounds, B then A on odd rounds) for true symmetry
-            order = (("a", fn_a, iters_a, times_a), ("b", fn_b, iters_b, times_b))
+            order = (
+                ("a", fn_a, iters_a, mutates_a, times_a),
+                ("b", fn_b, iters_b, mutates_b, times_b),
+            )
             if r % 2 == 1:
                 order = (order[1], order[0])
-            for _, fn, iters, bucket in order:
-                if iters == 1:
+            for _, fn, iters, mutates, bucket in order:
+                if not mutates:
+                    if iters == 1:
+                        ts = time.perf_counter_ns()
+                        fn(base_input)
+                        dt = (time.perf_counter_ns() - ts) / 1e9
+                    else:
+                        ts = time.perf_counter_ns()
+                        for _ in range(iters):
+                            fn(base_input)
+                        dt = ((time.perf_counter_ns() - ts) / 1e9) / iters
+                elif iters == 1:
                     inp = clone_input(base_input)
                     ts = time.perf_counter_ns()
                     fn(inp)
@@ -278,14 +299,25 @@ def compare_python_callables(
     samples_b: List[SizeSample] = []
     stopped_reason: Optional[str] = None
     t_global = time.perf_counter()
+    mutates_a: Optional[bool] = None
+    mutates_b: Optional[bool] = None
 
     for n in schedule:
         if len(samples_a) >= 5 and (time.perf_counter() - t_global) > total_budget_s:
             stopped_reason = f"Total budget ({total_budget_s:.1f}s) reached at N={samples_a[-1].n}."
             break
         base_inp = generate_input(resolved_kind, n, topology, seed)
+        if mutates_a is None:
+            mutates_a = _detect_mutates(fn_before, base_inp)
+            mutates_b = _detect_mutates(fn_after, base_inp)
         sa, sb = _interleaved_measure_at_n(
-            fn_before, fn_after, base_inp, repeats=repeats, per_step_budget_s=per_step_budget_s
+            fn_before,
+            fn_after,
+            base_inp,
+            repeats=repeats,
+            per_step_budget_s=per_step_budget_s,
+            mutates_a=mutates_a,
+            mutates_b=mutates_b,
         )
         sa.n = n
         sb.n = n
