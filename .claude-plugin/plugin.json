@@ -1,6 +1,6 @@
 {
   "name": "scale-probe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Empirical Big-O complexity profiler, worst-case adversarial input fuzzer, ReDoS PoC detector, and equivalence-verified A/B speedup prover for AI coding agents.",
   "author": {
     "name": "pengchengli456-dev"

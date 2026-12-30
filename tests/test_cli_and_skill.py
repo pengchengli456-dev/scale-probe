@@ -30,7 +30,7 @@ class TestCLIEndToEnd(unittest.TestCase):
     def test_version(self):
         proc = _run_cli("--version")
         self.assertEqual(proc.returncode, 0)
-        self.assertIn("scale-probe 1.0.0", proc.stdout)
+        self.assertIn("scale-probe 1.0.1", proc.stdout)
 
     def test_scan_sarif_and_fail_on(self):
         proc = _run_cli("scan", "examples/", "--format", "sarif", "--fail-on", "critical")

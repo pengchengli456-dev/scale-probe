@@ -3,6 +3,13 @@
 All notable changes to `scale-probe` are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.1] - 2026-12-30
+
+### Fixed
+- Hardened `O(1)` vs high-order polynomial guards against single-point shared-VM preemption spikes on sub-microsecond microbenchmarks.
+- Increased read-only microbenchmark batch ceiling (`25,000` iterations) for rock-solid sub-microsecond timer precision.
+- Strengthened `O(N^2)` vs `O(N^2 log N)` quotient disambiguation so L1-to-L2 cache drift on quadratic code no longer causes false `O(N^2 log N)` classifications.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added
