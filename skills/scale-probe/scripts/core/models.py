@@ -513,6 +513,27 @@ def fit_complexity(
             best = min(lower, key=lambda f: f.bic)
             notes.append(f"Upper-tail alpha={alpha:.2f} rules out quadratic O(N^2).")
 
+    if best.label in ("O(N)", "O(N log N)") and n_span >= 8.0 and alpha < 0.48 and span < 3.2:
+        fit_log = next(f for f in fits if f.label == "O(log N)")
+        if (
+            rho >= 0.90
+            and span >= 1.55
+            and fit_log.rel_rmse <= 0.10
+            and fit_log.r_squared >= 0.92
+            and fit_log.rel_rmse < const_fit.rel_rmse * 0.65
+        ):
+            best = fit_log
+        else:
+            best = const_fit
+        notes.append(
+            f"Sub-linear growth (alpha={alpha:.2f}, span={span:.2f}x over {n_span:.0f}x N) rules out O(N)."
+        )
+
+    # Guard against noisy step-shifts (e.g., P-core/E-core frequency switch) mimicking O(log N)
+    if best.label == "O(log N)" and span < 2.8 and (best.rel_rmse > 0.12 or best.r_squared < 0.90):
+        best = const_fit
+        notes.append(f"Step-like/noisy sub-linear profile (R^2={best.r_squared:.2f}) fell back to O(1).")
+
     # Diagnostic 2: Sharp O(N) vs O(N log N) disambiguator using T(N)/N vs ln(N)
     if best.label in ("O(N)", "O(N log N)"):
         fit_n = next(f for f in fits if f.label == "O(N)")

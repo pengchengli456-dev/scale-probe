@@ -81,6 +81,13 @@ class TestComplexityFitting(unittest.TestCase):
         res = fit_complexity(ns, ys)
         self.assertEqual(res.best_label, "O(1)")
 
+    def test_constant_o1_with_pe_core_frequency_shift(self):
+        # Simulate Apple Silicon P-core -> E-core clock shift (2.2x step) on O(1) microbenchmark
+        ns = [64, 128, 256, 512, 1024, 2048]
+        ys = [4.0e-8, 4.1e-8, 4.2e-8, 8.2e-8, 8.5e-8, 8.8e-8]
+        res = fit_complexity(ns, ys)
+        self.assertEqual(res.best_label, "O(1)")
+
     def test_cubic_on3(self):
         ns = [16, 32, 48, 64, 96, 128]
         ys = self._noisy([1e-6 + 2e-9 * (n ** 3) for n in ns], rel_noise=0.02)
