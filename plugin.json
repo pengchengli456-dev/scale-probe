@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "scale-probe",
+  "version": "1.0.0",
+  "description": "Empirical Big-O complexity profiler, worst-case adversarial input fuzzer, ReDoS PoC detector, and equivalence-verified A/B speedup prover for AI coding agents — zero external dependencies.",
+  "author": {
+    "name": "pengchengli456-dev",
+    "url": "https://github.com/pengchengli456-dev"
+  },
+  "homepage": "https://github.com/pengchengli456-dev/scale-probe",
+  "repository": "https://github.com/pengchengli456-dev/scale-probe",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "big-o",
+    "complexity",
+    "performance",
+    "profiling",
+    "redos",
+    "benchmark",
+    "algorithms",
+    "static-analysis"
+  ]
+}

@@ -1,0 +1,36 @@
+# Example workflow for repositories adopting scale-probe as a CI Complexity Budget Gate.
+# Copy this file to your own repo's `.github/workflows/scale-gate.yml` and customize targets.
+
+name: Scale Complexity Gate (Example)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  complexity-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scan repository for algorithmic time bombs & ReDoS
+        run: |
+          python skills/scale-probe/scripts/scale_probe.py scan examples/ \
+            --format sarif \
+            --output scale-probe-report.sarif
+
+      - name: Enforce Big-O budget on critical hot path
+        run: |
+          python skills/scale-probe/scripts/scale_probe.py profile examples/naive_dedupe.py:dedupe_fast \
+            --max-complexity "O(n log n)" \
+            --adversarial \
+            --html scale-probe-report.html
+
+      - name: Upload HTML Scaling Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scale-probe-report
+          path: scale-probe-report.html

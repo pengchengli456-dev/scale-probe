@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "scale-probe-marketplace",
+  "description": "Empirical Big-O complexity lab, worst-case adversarial fuzzer, and ReDoS PoC analyzer for AI coding agents.",
+  "owner": {
+    "name": "pengchengli456-dev",
+    "url": "https://github.com/pengchengli456-dev"
+  },
+  "plugins": [
+    {
+      "name": "scale-probe",
+      "version": "1.0.0",
+      "source": {
+        "source": "github",
+        "repo": "pengchengli456-dev/scale-probe"
+      },
+      "description": "Empirical Big-O complexity profiler, worst-case adversarial input fuzzer, ReDoS PoC detector, and equivalence-verified A/B speedup prover.",
+      "homepage": "https://github.com/pengchengli456-dev/scale-probe",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "big-o",
+        "complexity",
+        "performance",
+        "redos",
+        "benchmark"
+      ]
+    }
+  ]
+}
