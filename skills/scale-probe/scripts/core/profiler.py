@@ -475,7 +475,11 @@ def profile_adversarial_python(
     worst_rank = COMPLEXITY_RANK.get(worst_prof.time_analysis.best_label, 0)
     alpha_gap = worst_prof.time_analysis.empirical_alpha - avg_prof.time_analysis.empirical_alpha
 
-    cliff_detected = (worst_rank > avg_rank and slowdown >= 2.0) or (alpha_gap >= 0.45 and slowdown >= 3.0)
+    cliff_detected = (
+        (worst_rank > avg_rank and slowdown >= 2.0)
+        or (alpha_gap >= 0.45 and slowdown >= 3.0)
+        or (slowdown >= 8.0 and worst_rank >= COMPLEXITY_RANK["O(N^2)"])
+    )
 
     if cliff_detected:
         cliff_summary = (
@@ -555,6 +559,14 @@ async function main() {
   }
 
   function clone(v) { return Array.isArray(v) ? v.slice() : v; }
+
+  // Pre-warm V8 Sparkplug/TurboFan JIT before recording N_0 so mid-run tier-up never flattens slope
+  const jitN = Math.min(cfg.sizes[0] || 64, 64);
+  const jitBase = makeInput(cfg.input_kind, jitN, cfg.topology);
+  const jitStart = performance.now();
+  for (let w = 0; w < 400 && (performance.now() - jitStart) < 80; w++) {
+    fn(clone(jitBase));
+  }
 
   const samples = [];
   const tGlobal = performance.now();
