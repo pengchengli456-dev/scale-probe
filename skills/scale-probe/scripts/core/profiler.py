@@ -207,12 +207,12 @@ def _measure_python_at_n(
             fn(base_input)
         warmup_s = ((time.perf_counter_ns() - t0) / 1e9) / 25.0
 
-    # Determine inner batching so timer resolution is sharp without excessive cloning
-    max_iters = 500 if not mutates_input else 80
-    if warmup_s < 1e-6:
+    # Determine inner batching so timer resolution is sharp (~2ms window) without excessive cloning
+    max_iters = 25_000 if not mutates_input else 80
+    if warmup_s < 1e-7:
         iters = max_iters
     elif warmup_s < min_batch_s:
-        iters = max(1, min(max_iters, int(min_batch_s / max(warmup_s, 1e-7))))
+        iters = max(1, min(max_iters, int(min_batch_s / max(warmup_s, 1e-8))))
     else:
         iters = 1
 

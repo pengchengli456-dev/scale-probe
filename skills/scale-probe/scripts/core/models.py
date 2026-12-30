@@ -486,12 +486,26 @@ def fit_complexity(
 
     best = fits[0]
 
-    # Diagnostic 1: Flatness / Constant O(1) guard
-    if span < 1.38 and (alpha < 0.14 or rho < 0.65):
-        const_fit = next(f for f in fits if f.label == "O(1)")
-        if const_fit.rel_rmse < 0.22:
+    # Diagnostic 1: Flatness / Constant O(1) guard (protects against single-point VM preemption spikes
+    # letting a + b*N^3 cheat on flat microbenchmarks)
+    const_fit = next(f for f in fits if f.label == "O(1)")
+    n_span = s_ns[-1] / max(s_ns[0], 1)
+    if (
+        (span < 1.45 and (alpha < 0.16 or rho < 0.72))
+        or (span < 2.0 and n_span >= 8.0 and alpha < 0.22 and rho < 0.85)
+        or (best.label in ("O(N^2)", "O(N^2 log N)", "O(N^3)") and span < 2.8 and alpha < 0.45)
+    ):
+        if const_fit.rel_rmse < 0.35:
             best = const_fit
             notes.append(f"Flat scaling across tested range (max/min={span:.2f}x, alpha={alpha:.2f}).")
+
+    # Prevent high-order polynomials from winning via huge intercept `a` + tiny spike at max(N)
+    if best.label in ("O(N^2)", "O(N^2 log N)", "O(N^3)") and alpha < 1.15 and span < 4.0:
+        # Pick best candidate among O(1), O(log N), O(N)
+        low_order = [f for f in fits if f.label in ("O(1)", "O(log N)", "O(N)")]
+        if low_order:
+            best = min(low_order, key=lambda f: f.bic)
+            notes.append(f"Low empirical exponent (alpha={alpha:.2f}, span={span:.2f}x) rules out super-linear class.")
 
     # Diagnostic 2: Sharp O(N) vs O(N log N) disambiguator using T(N)/N vs ln(N)
     if best.label in ("O(N)", "O(N log N)"):
@@ -501,18 +515,16 @@ def fit_complexity(
         tail_idx = max(0, len(s_ns) - max(4, int(math.ceil(len(s_ns) * 0.65))))
         tail_ns = s_ns[tail_idx:]
         tail_ys = s_ys[tail_idx:]
-        # Subtract tiny estimated intercept only if both models agree it's small
         q_vals = [y / float(n) for n, y in zip(tail_ns, tail_ys)]
         ln_vals = [math.log(float(n)) for n in tail_ns]
         q_rho = _spearman_corr(ln_vals, q_vals)
         q_ratio = max(q_vals) / max(min(q_vals), 1e-18)
-        # Expected growth of ln(N) across tail
         expected_ln_ratio = ln_vals[-1] / max(ln_vals[0], 1e-9)
         if best.label == "O(N log N)":
             # Require genuine super-linear quotient growth to prefer O(N log N) over O(N)
             bic_gap = fit_n.bic - fit_nlogn.bic
             min_q_growth = 1.0 + 0.45 * (expected_ln_ratio - 1.0)
-            narrow_span = (s_ns[-1] / max(s_ns[0], 1)) < 6.0
+            narrow_span = n_span < 6.0
             if q_rho < 0.70 or (q_ratio < min_q_growth and (bic_gap < 6.0 or narrow_span or fit_n.rel_rmse < 0.06)):
                 best = fit_n
                 notes.append(
@@ -532,6 +544,8 @@ def fit_complexity(
                 )
 
     # Diagnostic 3: O(N^2) vs O(N^2 log N) disambiguator using T(N)/N^2 vs ln(N)
+    # Require strong statistical evidence to prefer O(N^2 log N) over O(N^2) so L1->L2 cache drift
+    # on quadratic code never causes false O(N^2 log N) labels.
     if best.label in ("O(N^2)", "O(N^2 log N)"):
         fit_n2 = next(f for f in fits if f.label == "O(N^2)")
         fit_n2l = next(f for f in fits if f.label == "O(N^2 log N)")
@@ -543,16 +557,19 @@ def fit_complexity(
         q2_rho = _spearman_corr(ln_vals, q2_vals)
         q2_ratio = max(q2_vals) / max(min(q2_vals), 1e-18)
         expected_ln_ratio = ln_vals[-1] / max(ln_vals[0], 1e-9)
-        min_q2_growth = 1.0 + 0.45 * (expected_ln_ratio - 1.0)
-        narrow_span = (s_ns[-1] / max(s_ns[0], 1)) < 6.0
-        if best.label == "O(N^2 log N)" and (
-            q2_rho < 0.78
-            or (
-                q2_ratio < min_q2_growth
-                and ((fit_n2.bic - fit_n2l.bic) < 6.0 or narrow_span or fit_n2.rel_rmse < 0.08)
+        min_q2_growth = 1.0 + 0.65 * (expected_ln_ratio - 1.0)
+        if best.label == "O(N^2 log N)":
+            strong_evidence = (
+                q2_rho >= 0.88
+                and q2_ratio >= min_q2_growth
+                and fit_n2.rel_rmse > 0.08
+                and fit_n2l.rel_rmse < fit_n2.rel_rmse * 0.68
             )
-        ):
-            best = fit_n2
+            if not strong_evidence:
+                best = fit_n2
+                notes.append(
+                    f"Normalized cost T(N)/N^2 matched quadratic scaling (ratio={q2_ratio:.2f}x, relRMSE={fit_n2.rel_rmse:.3f}); selected O(N^2)."
+                )
 
     # Diagnostic 4: Exponential sanity guard — if best is O(2^N), display exact empirical base
     display_label = best.label

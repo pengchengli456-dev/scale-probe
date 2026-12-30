@@ -60,6 +60,27 @@ class TestComplexityFitting(unittest.TestCase):
         self.assertEqual(res.best_label, "O(N^2)")
         self.assertAlmostEqual(res.empirical_alpha, 2.0, delta=0.12)
 
+    def test_quadratic_with_cache_drift_stays_on2(self):
+        # Simulate +12% L1->L2 cache penalty on largest points — must not misclassify as O(N^2 log N)
+        ns = [64, 128, 256, 512, 1024]
+        drift = [1.0, 1.0, 1.03, 1.07, 1.12]
+        ys = [d * 5e-9 * (n ** 2) for n, d in zip(ns, drift)]
+        res = fit_complexity(ns, ys)
+        self.assertEqual(res.best_label, "O(N^2)")
+
+    def test_genuine_on2logn(self):
+        ns = [32, 64, 128, 256, 512, 1024, 2048]
+        ys = self._noisy([2e-9 * (n ** 2) * math.log(n) for n in ns], rel_noise=0.015)
+        res = fit_complexity(ns, ys)
+        self.assertEqual(res.best_label, "O(N^2 log N)")
+
+    def test_constant_o1_with_last_point_vm_spike(self):
+        # Simulate shared-VM preemption spike at N=2048 — must stay O(1), never O(N^3)
+        ns = [64, 128, 256, 512, 1024, 2048]
+        ys = [1.0e-7, 1.02e-7, 0.99e-7, 1.01e-7, 1.03e-7, 1.65e-7]
+        res = fit_complexity(ns, ys)
+        self.assertEqual(res.best_label, "O(1)")
+
     def test_cubic_on3(self):
         ns = [16, 32, 48, 64, 96, 128]
         ys = self._noisy([1e-6 + 2e-9 * (n ** 3) for n in ns], rel_noise=0.02)
