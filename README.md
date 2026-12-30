@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab.svg" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/dependencies-zero-10b981.svg" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/spec-agentskills.io-818cf8.svg" alt="Agent Skills Open Spec" />
+  <a href="https://www.agensi.io/skills/scale-probe-empirical-big-o-worst-case-redos-lab"><img src="https://img.shields.io/badge/Agensi.io-Free%20Skill-0ea5e9.svg" alt="Available Free on Agensi.io" /></a>
 </p>
 
 > **AI coding agents write code that passes every unit test at `N = 10` — and silently melts production at `N = 100,000`.**
@@ -156,6 +157,10 @@ agy plugin install https://github.com/pengchengli456-dev/scale-probe.git
 /plugin marketplace add https://github.com/pengchengli456-dev/scale-probe.git
 /plugin install scale-probe@scale-probe-marketplace
 ```
+
+### Agensi.io Marketplace (Free)
+
+Install directly from the **[Scale Probe page on Agensi.io](https://www.agensi.io/skills/scale-probe-empirical-big-o-worst-case-redos-lab)** (free, 8-point security scanned, works across 30+ AI coding agents) or visit the [creator storefront](https://www.agensi.io/creators/pengchengli456-dev).
 
 ### Standalone CLI (No AI Agent Needed)
 

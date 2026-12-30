@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab.svg" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/dependencies-zero-10b981.svg" alt="零外部依赖" />
   <img src="https://img.shields.io/badge/spec-agentskills.io-818cf8.svg" alt="Agent Skills 开放规范" />
+  <a href="https://www.agensi.io/skills/scale-probe-empirical-big-o-worst-case-redos-lab"><img src="https://img.shields.io/badge/Agensi.io-Free%20Skill-0ea5e9.svg" alt="已在 Agensi.io 免费上架" /></a>
 </p>
 
 > **AI 写的代码在 `N = 10` 的单元测试里全绿通过，一上生产遇到 `N = 100,000` 就直接雪崩。**
@@ -70,7 +71,9 @@ npx skills add pengchengli456-dev/scale-probe
 agy plugin install https://github.com/pengchengli456-dev/scale-probe.git
 ```
 
-也可以克隆后直接作为独立命令行工具使用：
+也可以直接在 **[Agensi.io 应用商店（免费）](https://www.agensi.io/skills/scale-probe-empirical-big-o-worst-case-redos-lab)** 一键安装（已通过平台安全扫描，支持 30+ AI 编程智能体），或访问[创作者主页](https://www.agensi.io/creators/pengchengli456-dev)。
+
+或者克隆后直接作为独立命令行工具使用：
 
 ```bash
 git clone https://github.com/pengchengli456-dev/scale-probe.git
